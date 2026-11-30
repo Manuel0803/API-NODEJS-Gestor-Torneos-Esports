@@ -41,8 +41,8 @@ function normalizarOrigenesCors(corsOrigin) {
 
 export function crearApp({
   corsOrigin = 'http://localhost:3000,http://localhost:5173',
-  jwtSecret = 'super_secret_jwt_key_esports_2026',
-  internalServiceSecret = 'dev-internal-service-secret',
+  jwtSecret = null,
+  internalServiceSecret = null,
   dependencias = null,
   verificarDisponibilidad = async () => true,
   configurarRutas = null
@@ -57,7 +57,9 @@ export function crearApp({
   app.use(express.json({ limit: '100kb' }));
   app.use(rechazarContaminacionPrototipo);
 
-  app.use('/api/integracion', crearRutasIntegracion({ internalServiceSecret }));
+  if (internalServiceSecret) {
+    app.use('/api/integracion', crearRutasIntegracion({ internalServiceSecret }));
+  }
 
   app.get('/health', (_req, res) => {
     res.status(200).json({
@@ -79,6 +81,10 @@ export function crearApp({
   });
 
   if (dependencias) {
+    if (!jwtSecret || typeof jwtSecret !== 'string' || jwtSecret.trim().length < 16) {
+      throw new Error('Se requiere un jwtSecret valido (minimo 16 caracteres) para montar las rutas autenticadas.');
+    }
+
     const verificarToken = crearMiddlewareAutenticacion(jwtSecret);
     const middlewareIdempotencia = crearMiddlewareIdempotencia({
       unidadDeTrabajo: dependencias.unidadDeTrabajo
