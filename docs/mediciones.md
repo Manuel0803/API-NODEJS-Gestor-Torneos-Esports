@@ -113,4 +113,4 @@ node --test tests/concurrencia/postgres-carrera-partidos.test.js
 
 ### 2.4 Conclusión de Concurrencia
 
-- **H4 y H5 confirmadas:** El bloqueo pesimista de fila (`SELECT ... FOR UPDATE`) serializa en PostgreSQL el acceso a la fila del torneo y del partido, garantizando que exactamente 10 equipos obtengan los cupos con `orden_inscripcion` correlativo del `1` al `10` y que los 40 restantes reciban un rechazo limpio de dominio (`CupoAgotadoError`), mientras que la restricción `CONSTRAINT chk_cupo_no_excedido CHECK (inscriptos_actuales <= cupo_maximo)` actúa como última barrera de integridad en la base de datos.
+- **H4 y H5 confirmadas:** El bloqueo pesimista de fila (`SELECT ... FOR UPDATE`) serializa en PostgreSQL el acceso a la fila del torneo y del partido, garantizando que exactamente 10 equipos obtengan los cupos con `orden_inscripcion` correlativo del `1` al `10` y que los 40 restantes reciban un rechazo limpio de dominio (`CupoAgotadoError`), mientras que la restricción `CONSTRAINT torneos_cupo_no_excedido CHECK (inscriptos_actuales <= cupo_maximo)` actúa como última barrera de integridad en la base de datos.

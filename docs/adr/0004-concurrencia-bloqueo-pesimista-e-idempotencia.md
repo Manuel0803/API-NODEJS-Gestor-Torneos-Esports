@@ -20,7 +20,7 @@ El sistema gestiona operaciones altamente concurrentes donde múltiples capitane
 
 ### Opción 1: Bloqueo Pesimista de Fila (`SELECT ... FOR UPDATE`) dentro de Transacción SQL + Tabla `claves_idempotencia` con Huella SHA-256
 
-- **Para las carreras de torneo y partido:** Dentro de la transacción `BEGIN ... COMMIT` de `UnidadDeTrabajoPg`, se bloquea explícitamente la fila raíz del agregado (`SELECT * FROM torneos WHERE id = $1 FOR UPDATE` al inscribir/armar llave y `SELECT * FROM partidos WHERE id = $1 FOR UPDATE` al reportar/arbitrar), complementado por la restricción de integridad `CONSTRAINT chk_cupo_no_excedido CHECK (inscriptos_actuales <= cupo_maximo)` y `UNIQUE (torneo_id, jugador_id)` en PostgreSQL.
+- **Para las carreras de torneo y partido:** Dentro de la transacción `BEGIN ... COMMIT` de `UnidadDeTrabajoPg`, se bloquea explícitamente la fila raíz del agregado (`SELECT * FROM torneos WHERE id = $1 FOR UPDATE` al inscribir/armar llave y `SELECT * FROM partidos WHERE id = $1 FOR UPDATE` al reportar/arbitrar), complementado por la restricción de integridad `CONSTRAINT torneos_cupo_no_excedido CHECK (inscriptos_actuales <= cupo_maximo)` y `UNIQUE (torneo_id, jugador_id)` en PostgreSQL.
 - **Para la idempotencia HTTP:** El middleware `idempotencia.js` exige el encabezado `Idempotency-Key`, calcula un hash SHA-256 (`huella_peticion`) sobre el método, ruta y cuerpo JSON canónico, y consulta/almacena el resultado (`codigo_http`, `cuerpo_respuesta`) en `claves_idempotencia` indexado por `(usuario_id, clave)`.
 
 - **Pros:**
