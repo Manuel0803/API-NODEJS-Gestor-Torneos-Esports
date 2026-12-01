@@ -110,10 +110,12 @@ export function crearDependencias({
     }),
     resolverDisputa: new ResolverDisputa({
       unidadDeTrabajo,
+      reloj,
       notificador
     }),
     anularPartido: new AnularPartido({
       unidadDeTrabajo,
+      reloj,
       notificador
     }),
     crearEquipo: new CrearEquipo({ unidadDeTrabajo }),

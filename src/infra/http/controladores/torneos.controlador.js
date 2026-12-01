@@ -23,13 +23,13 @@ function serializarTorneo(torneo) {
 
 function serializarInscripcion(inscripcion) {
   return {
-    id: inscripcion.id,
+    id: inscripcion.id ?? inscripcion.inscripcionId,
     torneoId: inscripcion.torneoId,
     equipoId: inscripcion.equipoId,
     checkinConfirmado: inscripcion.checkinConfirmado,
     estado: inscripcion.estado,
     ordenInscripcion: inscripcion.ordenInscripcion,
-    jugadorIds: inscripcion.jugadorIds,
+    jugadorIds: inscripcion.jugadorIds ?? inscripcion.jugadoresIds ?? [],
     creadoEn: inscripcion.creadoEn
   };
 }
@@ -77,8 +77,8 @@ export function crearControladorTorneos({ unidadDeTrabajo, casosDeUso }) {
         const inscripcion = await casosDeUso.inscribirEquipo.ejecutar({
           torneoId: req.params.id,
           equipoId: req.body.equipoId,
-          jugadorIds: req.body.jugadorIds,
-          solicitanteId: req.usuario.id
+          jugadoresIds: req.body.jugadorIds,
+          usuarioSolicitanteId: req.usuario.id
         });
 
         return res.status(201).json(serializarInscripcion(inscripcion));
@@ -92,7 +92,7 @@ export function crearControladorTorneos({ unidadDeTrabajo, casosDeUso }) {
         const inscripcion = await casosDeUso.confirmarCheckin.ejecutar({
           torneoId: req.params.id,
           equipoId: req.body.equipoId,
-          solicitanteId: req.usuario.id
+          usuarioSolicitanteId: req.usuario.id
         });
 
         return res.status(200).json(serializarInscripcion(inscripcion));

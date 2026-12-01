@@ -71,10 +71,13 @@ CREATE TABLE IF NOT EXISTS inscripciones (
 CREATE TABLE IF NOT EXISTS inscripcion_jugadores (
     inscripcion_id uuid NOT NULL REFERENCES inscripciones (id) ON DELETE RESTRICT,
     torneo_id uuid NOT NULL REFERENCES torneos (id) ON DELETE RESTRICT,
-    jugador_id uuid NOT NULL REFERENCES usuarios (id) ON DELETE RESTRICT,
+    jugador_id uuid NOT NULL,
     PRIMARY KEY (inscripcion_id, jugador_id),
     CONSTRAINT jugador_unico_por_torneo UNIQUE (torneo_id, jugador_id)
 );
+
+ALTER TABLE inscripcion_jugadores
+DROP CONSTRAINT IF EXISTS inscripcion_jugadores_jugador_id_fkey;
 
 CREATE TABLE IF NOT EXISTS partidos (
     id uuid PRIMARY KEY,
