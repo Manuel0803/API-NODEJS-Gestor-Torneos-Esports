@@ -196,10 +196,11 @@ Tenés dos herramientas listas para probar todo sin adivinar un solo campo:
 
 ## 4. Auditoría de Dependencias (`npm audit`)
 
-- La vulnerabilidad transitiva de `body-parser` (`GHSA-27r3-jxmh-p828`) fue corregida mediante `npm audit fix`.
+- Las vulnerabilidades transitivas de `body-parser` (`GHSA-27r3-jxmh-p828`) y `cross-spawn` (`GHSA-ghv9-86vm-4v8m`) fueron corregidas mediante `npm audit fix`.
 - **Justificación sobre `zod` (`GHSA-mrhx-c7xc-m3w5`):** El aviso refiere al consumo de memoria al validar colecciones de gran tamaño en `zod < 4.6.6` (cuya actualización automática requiere migrar a la versión mayor `zod@4.x` con cambios incompatibles de API). En este sistema el vector se encuentra **completamente mitigado** en dos capas:
   1. Express corta el stream de entrada mediante `express.json({ limit: '100kb' })` en `src/infra/http/app.js` devolviendo `413 Payload Too Large` antes de invocar a Zod.
   2. Todos los esquemas de arreglos y strings tienen cotas superiores explícitas (`.max(...)`).
+- **Nota sobre roles en `POST /auth/registro`:** Para facilitar las pruebas y la demostración académica sin panel administrativo separado, el registro público permite crear cuentas con cualquiera de los 4 roles (`ORGANIZADOR`, `ARBITRO`, `CAPITAN`, `JUGADOR`). En un despliegue productivo, el registro abierto se restringe a `CAPITAN`/`JUGADOR` y los roles privilegiados se asignan internamente.
 
 ---
 

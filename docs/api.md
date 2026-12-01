@@ -68,3 +68,12 @@ Las operaciones `POST` soportan el encabezado `Idempotency-Key` para garantizar 
 | `POST` | `/partidos/:id/resolver-disputa` | `ARBITRO` | Resuelve un partido `EN_DISPUTA`, registra el fallo con motivo y `estado_anterior` en `auditoria_arbitral` y avanza al ganador. |
 | `POST` | `/partidos/:id/anular` | `ARBITRO` | Anula un partido confirmado (`REJUGAR` o `VICTORIA_ADMINISTRATIVA`), registra la auditoría arbitral y revierte en cascada las rondas subsiguientes siguiendo la cadena `siguiente_partido_id`. |
 
+---
+
+## 6. Integración Servicio-a-Servicio (`/api/integracion`)
+
+| Método | Ruta | Autenticación | Descripción |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/integracion/eventos` | `X-Service-Token` (`INTERNAL_SERVICE_SECRET`) | Recibe eventos asíncronos enviados por el servicio Django (`SANCION_ANTICHEAT`, `EVIDENCIA_REVISADA`), valida el secreto con `crypto.timingSafeEqual` y responde `202 Accepted`. |
+
+
