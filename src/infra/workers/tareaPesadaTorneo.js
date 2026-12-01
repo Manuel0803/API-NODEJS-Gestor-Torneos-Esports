@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Worker } from 'node:worker_threads';
 import { Torneo } from '../../dominio/entidades/Torneo.js';
 
@@ -82,7 +82,7 @@ export function ejecutarSimulacionMasiva({
   const inicioNs = process.hrtime.bigint();
 
   const torneo = new Torneo({
-    id: '00000000-0000-4000-8000-000000001024',
+    id: randomUUID(),
     nombre: `Torneo Masivo ${cantidadEquipos} Equipos`,
     juego: 'Valorant',
     cupoMaximo: cantidadEquipos,
