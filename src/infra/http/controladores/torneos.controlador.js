@@ -106,11 +106,17 @@ export function crearControladorTorneos({ unidadDeTrabajo, casosDeUso }) {
         const resultado = await casosDeUso.cerrarCheckinYArmarLlave.ejecutar({
           torneoId: req.params.id
         });
+        const partidos = Array.isArray(resultado)
+          ? resultado
+          : (resultado?.partidos ?? []);
+        const torneo =
+          (!Array.isArray(resultado) && resultado?.torneo) ||
+          (await unidadDeTrabajo.torneos.obtenerPorId(req.params.id));
 
         return res.status(200).json({
-          torneo: serializarTorneo(resultado.torneo),
-          totalPartidos: resultado.partidos.length,
-          partidos: resultado.partidos.map((p) =>
+          torneo: serializarTorneo(torneo),
+          totalPartidos: partidos.length,
+          partidos: partidos.map((p) =>
             serializarPartidoPublico(p, new Map())
           )
         });

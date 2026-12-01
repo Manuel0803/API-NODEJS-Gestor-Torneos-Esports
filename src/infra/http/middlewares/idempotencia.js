@@ -34,6 +34,18 @@ export function crearMiddlewareIdempotencia({
     const encabezado = req.headers['idempotency-key'];
     const clave = typeof encabezado === 'string' ? encabezado.trim() : '';
 
+    if (clave.length > 128) {
+      const correlationId = obtenerCorrelationId();
+      return res.status(400).type('application/problem+json').json({
+        type: 'https://api.torneos.esports/errores/datos-invalidos',
+        title: 'Peticion invalida',
+        status: 400,
+        detail: 'El encabezado Idempotency-Key supera la longitud maxima permitida (128 caracteres).',
+        instance: req.originalUrl,
+        ...(correlationId ? { correlationId } : {})
+      });
+    }
+
     if (!clave) {
       if (!obligatoria) {
         return next();
@@ -65,10 +77,25 @@ export function crearMiddlewareIdempotencia({
 
     const llaveEnVuelo = `${usuarioId}:${clave}`;
 
+    if (enVuelo.has(llaveEnVuelo)) {
+      const correlationId = obtenerCorrelationId();
+      return res.status(409).type('application/problem+json').json({
+        type: 'https://api.torneos.esports/errores/conflicto-estado',
+        title: 'Conflicto en la peticion',
+        status: 409,
+        detail: 'La operacion ya se encuentra en procesamiento.',
+        instance: req.originalUrl,
+        ...(correlationId ? { correlationId } : {})
+      });
+    }
+
+    enVuelo.add(llaveEnVuelo);
+
     try {
       const registroExistente = await repoIdempotencia.obtener(usuarioId, clave);
 
       if (registroExistente) {
+        enVuelo.delete(llaveEnVuelo);
         if (registroExistente.huellaPeticion !== huellaPeticion) {
           const correlationId = obtenerCorrelationId();
           return res.status(422).type('application/problem+json').json({
@@ -87,21 +114,11 @@ export function crearMiddlewareIdempotencia({
           .json(registroExistente.cuerpoRespuesta);
       }
 
-      if (enVuelo.has(llaveEnVuelo)) {
-        const correlationId = obtenerCorrelationId();
-        return res.status(409).type('application/problem+json').json({
-          type: 'https://api.torneos.esports/errores/conflicto-estado',
-          title: 'Conflicto en la peticion',
-          status: 409,
-          detail: 'La operacion ya se encuentra en procesamiento.',
-          instance: req.originalUrl,
-          ...(correlationId ? { correlationId } : {})
-        });
-      }
-
-      enVuelo.add(llaveEnVuelo);
+      let guardando = false;
       res.on('close', () => {
-        enVuelo.delete(llaveEnVuelo);
+        if (!guardando) {
+          enVuelo.delete(llaveEnVuelo);
+        }
       });
 
       const jsonOriginal = res.json.bind(res);
@@ -110,6 +127,7 @@ export function crearMiddlewareIdempotencia({
         const codigoHttp = res.statusCode;
 
         if (codigoHttp >= 200 && codigoHttp < 300) {
+          guardando = true;
           Promise.resolve(
             repoIdempotencia.guardar({
               usuarioId,
@@ -122,11 +140,12 @@ export function crearMiddlewareIdempotencia({
             .catch(() => {})
             .finally(() => {
               enVuelo.delete(llaveEnVuelo);
+              jsonOriginal(cuerpo);
             });
-        } else {
-          enVuelo.delete(llaveEnVuelo);
+          return res;
         }
 
+        enVuelo.delete(llaveEnVuelo);
         return jsonOriginal(cuerpo);
       };
 

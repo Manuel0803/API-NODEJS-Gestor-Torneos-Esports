@@ -36,12 +36,12 @@ export const logger = {
   }
 };
 
+const PATRON_CORRELATION_ID = /^[A-Za-z0-9._-]{1,128}$/;
+
 export function middlewareCorrelacion(req, res, next) {
   const cabeceraRecibida = req.headers['x-correlation-id'];
-  const correlationId =
-    typeof cabeceraRecibida === 'string' && cabeceraRecibida.trim().length > 0
-      ? cabeceraRecibida.trim()
-      : randomUUID();
+  const limpia = typeof cabeceraRecibida === 'string' ? cabeceraRecibida.trim() : '';
+  const correlationId = PATRON_CORRELATION_ID.test(limpia) ? limpia : randomUUID();
 
   res.setHeader('X-Correlation-Id', correlationId);
 
